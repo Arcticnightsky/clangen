@@ -504,10 +504,10 @@ dev_tools = true
   ceremony_modifier = -20
 
   # modifies accessory chance based on if cat is a she-cat, because she-cats are more fashionable 
-  female_modifier = -25
+  female_modifier = -35
   
   # modifies accessory chance based on if cat is a tom
-  male_modifier = 25
+  male_modifier = 35
 
   # modifies accessory chance based on if cat already has at least one other accessory
   multiple_acc_modifier = 50
@@ -541,9 +541,9 @@ dev_tools = true
   mediator_app_chance = 1500
 
   # base 1/chance that a cat will be chosen as a med cat apprentice
-  base_medicine_app_chance = 385
+  base_medicine_app_chance = 255
 
-  # true means that apprentices will not receive mentors
+  # true means that apprentices will receive mentors
   receive_mentor = true
 
 [roles."medicine cat apprentice"]
@@ -703,7 +703,7 @@ dev_tools = true
   classic_illness_chance = 500
 
   # how much the mortality will decrease each moon that the cat has a condition
-  moonskip_mortality_reduction = 0.10
+  moonskip_mortality_reduction = 0.15
   excluded_from_mortality_reduction = ["redcough", "starving", "malnourished"]
 
   # duration of applied conditions is multiplied by this number
