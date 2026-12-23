@@ -176,9 +176,11 @@ def gain_permanent_condition(
 
     cat.permanent_conditions.append(new_condition)
 
-    # Spaying and neutering are permanent conditions in the new system. Clear
-    # a queued procedure once the matching condition has been added.
+    # Spaying and neutering permanently disable kit-related eligibility.
+    # Keep the existing no_kits toggle in sync with the condition so every
+    # system that relies on that toggle continues to respect sterilization.
     if name in ("spayed", "neutered"):
+        cat.no_kits = True
         cat.pending_neuter = False
 
     # APPEARANCE
@@ -277,6 +279,7 @@ def apply_sterilization_condition(
     """Apply the cat's spayed/neutered permanent condition exactly once."""
     condition_name = get_sterilization_condition_name(cat)
     if any(condition.name == condition_name for condition in cat.permanent_conditions):
+        cat.no_kits = True
         cat.pending_neuter = False
         if from_twolegs:
             cat.tnr_victim = True
