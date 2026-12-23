@@ -387,6 +387,14 @@ class Pregnancy_Events:
     @staticmethod
     def handle_adoption(cat: Cat, other_cat=None, clan=game.clan):
         """Handle if the there is no pregnancy but the pair triggered kits chance."""
+        if not cat or cat.no_kits or Pregnancy_Events.is_sterilized(cat):
+            return
+
+        if other_cat and (
+            other_cat.no_kits or Pregnancy_Events.is_sterilized(other_cat)
+        ):
+            return
+
         if other_cat and (
             not other_cat.status.alive_in_player_clan or other_cat.birth_cooldown > 0
         ):
@@ -472,8 +480,18 @@ class Pregnancy_Events:
         if other_cat and other_cat.ID in clan.pregnancy_data:
             return
 
-        # additional save for no kit setting
-        if (cat and cat.no_kits) or (other_cat and other_cat.no_kits):
+        # Final safeguard against kits when either parent is explicitly unable
+        # to have them or has a permanent spay/neuter condition.
+        if (
+            (cat and (cat.no_kits or Pregnancy_Events.is_sterilized(cat)))
+            or (
+                other_cat
+                and (
+                    other_cat.no_kits
+                    or Pregnancy_Events.is_sterilized(other_cat)
+                )
+            )
+        ):
             return
 
         Pregnancy_Events.rebuild_strings()
@@ -1270,9 +1288,25 @@ class Pregnancy_Events:
     # ---------------------------------------------------------------------------- #
 
     @staticmethod
+    def is_sterilized(cat):
+        """Return whether a cat has received a permanent spay/neuter condition."""
+        return bool(
+            cat
+            and any(
+                condition.name in ("spayed", "neutered")
+                for condition in cat.permanent_conditions
+            )
+        )
+
+    @staticmethod
     def check_if_can_have_kits(cat, allow_single_parent, allow_unmated, allow_affair):
         """Check if the given cat can have kits, see for age, birth-cooldown and so on."""
         if not cat:
+            return False
+
+        # Permanent sterilization conditions must prevent biological or adopted kits,
+        # independently of the separate no_kits toggle.
+        if Pregnancy_Events.is_sterilized(cat):
             return False
 
         if cat.birth_cooldown > 0:
